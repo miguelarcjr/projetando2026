@@ -307,7 +307,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--text);color:
 .note{font-size:12.5px;color:var(--muted);margin-top:22px}
 
 /* Login screen — open plane */
-.lg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(150px + env(safe-area-inset-bottom,0px));background:var(--ground);z-index:50;overflow:auto}
+.lg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--ground);z-index:50;overflow:auto}
 .lg[hidden]{display:none}
 .lgcard{margin:auto;width:100%;max-width:392px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:28px 24px}
 .lgcard .lock{display:block;margin:0 auto 14px;width:96px;height:auto;border-radius:8px;background:#0F1B4D;padding:8px}
@@ -333,18 +333,23 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--text);color:
 .ntot{display:flex;justify-content:flex-end;margin-top:12px}.ntot span{background:#0F1B4D;color:#fff;padding:6px 10px;font-size:11px}.ntot b{border:1.5px solid #0F1B4D;padding:6px 10px;font-size:13px}
 .nft{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}.nsigs{display:flex;gap:12px}.nsig{border-top:1.5px solid #0F1B4D;text-align:center;font-size:11px;padding-top:2px;min-width:94px}.nsig small{display:block;font-size:11px}.ndt{font-size:11px}
 
-/* PWA Install Banner (floating dialog — shadow allowed on floats) */
-.pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;background:var(--surface);border:1px solid var(--control);border-radius:10px;padding:14px;z-index:90;box-shadow:0 4px 14px rgba(10,12,18,.07)}
+/* PWA Exclusive Install Screen */
+.pwa-bar{position:fixed;inset:0;background:var(--ground);z-index:150;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
 .pwa-bar[hidden]{display:none}
-.pwa-hd{display:flex;align-items:center;gap:12px}
-.pwa-hd img{width:42px;height:42px;border-radius:8px;flex:none;background:#0F1B4D;padding:2px}
-.pwa-hd h3{margin:0;font-size:14.5px;font-weight:600;color:var(--text)}
-.pwa-hd p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.35}
-.pwa-steps{margin:10px 0 0;padding:10px 12px;background:var(--ground);border:1px solid var(--border);border-radius:var(--radius-control);font-size:12.5px;color:var(--text);line-height:1.5}
+.pwa-card{margin:auto;width:100%;max-width:412px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:28px 24px}
+.pwa-hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.pwa-hd img{width:68px;height:68px;border-radius:14px;background:#0F1B4D;padding:6px}
+.pwa-hd h2{margin:4px 0 0;font-size:21px;font-weight:600;color:var(--text);letter-spacing:-0.015em;line-height:1.25}
+.pwa-hd p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.pwa-feats{list-style:none;margin:18px 0 0;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:grid;gap:8px;font-size:13.5px;color:var(--text)}
+.pwa-feats li{display:flex;align-items:center;gap:10px}
+.pwa-feats svg{width:16px;height:16px;flex:none;stroke:var(--data);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pwa-steps{margin:16px 0 0;padding:12px 14px;background:var(--ground);border:1px solid var(--border);border-radius:var(--radius-control);font-size:13px;color:var(--text);line-height:1.6}
 .pwa-steps b{color:var(--data);font-weight:600}
-.pwa-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.pwa-acts button{min-height:32px;padding:0 12px;font-size:12.5px}
-.pwa-acts .link{margin-left:auto;font-size:12px;color:var(--muted)}
+.pwa-acts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.pwa-acts button{width:100%;min-height:42px;font-size:14px}
+.pwa-never{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted);font-weight:400;cursor:pointer}
+.pwa-never input{width:15px;height:15px;margin:0}
 
 /* Tour / Onboarding Spotlight */
 .tour-ov{position:fixed;inset:0;background:transparent;z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
@@ -644,16 +649,24 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--text);color:
 <ul class="svcs"><li>Manutenção Elétrica</li><li>Manutenção em Ar Condicionado</li><li>Manutenção Hidráulica</li><li>Reformas</li><li>Pintura</li></ul>
 </div></div>
 
-<div class="pwa-bar" id="pwaBanner" hidden role="dialog" aria-label="Instalar aplicativo">
+<div class="pwa-bar" id="pwaBanner" hidden role="dialog" aria-modal="true" aria-labelledby="pwaHeading">
+<div class="pwa-card">
 <div class="pwa-hd">
 <img src="./icons/icon-192.png" alt="PROJETANDO">
-<div><h3>Instalar o PROJETANDO</h3><p id="pwaDesc">Adicione à tela inicial para abrir rápido, em tela cheia e funcionar mesmo sem internet.</p></div>
+<h2 id="pwaHeading">Instale o PROJETANDO</h2>
+<p id="pwaDesc">Tenha o aplicativo direto na tela inicial do seu aparelho para trabalhar mais rápido, em tela cheia e mesmo sem internet.</p>
 </div>
+<ul class="pwa-feats">
+<li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Abre direto em tela cheia, sem barra do navegador</li>
+<li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Funciona offline e salva tudo no aparelho</li>
+<li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Sincroniza na nuvem assim que voltar a rede</li>
+</ul>
 <div class="pwa-steps" id="pwaSteps" hidden></div>
 <div class="pwa-acts">
-<button type="button" id="pwaInstallBtn" hidden>Instalar app</button>
-<button type="button" class="ghost" id="pwaLaterBtn">Agora não</button>
-<button type="button" class="link" id="pwaNeverBtn">Não mostrar novamente</button>
+<button type="button" id="pwaInstallBtn" hidden>Instalar aplicativo</button>
+<button type="button" class="ghost" id="pwaLaterBtn">Continuar no navegador</button>
+</div>
+<label class="pwa-never"><input type="checkbox" id="pwaDontShow"> Não mostrar esta tela novamente</label>
 </div>
 </div>
 <div class="tour-ov" id="tourOverlay" hidden role="dialog" aria-modal="true" aria-label="Tour pelo aplicativo">
@@ -1843,7 +1856,7 @@ window.addEventListener("offline",function(){
 });
 
 // === PWA: Service Worker + atualização obrigatória + aviso para instalar ===
-var APP_VERSION="2026-12-26-v4",waitingWorker=null,swReg=null,reloadingForUpdate=false,updateCheckBusy=false;
+var APP_VERSION="2026-12-26-v5",waitingWorker=null,swReg=null,reloadingForUpdate=false,updateCheckBusy=false;
 function showUpdateGate(newVer){
  var ov=$("updateOverlay");if(!ov)return;
  if(newVer&&$("updVerInfo"))$("updVerInfo").textContent="Versão "+newVer+" pronta. Seus dados e pendências offline ficam salvos com segurança.";
@@ -1961,12 +1974,11 @@ $("pwaInstallBtn").onclick=async function(){
  }catch(e){}
  deferredPwaPrompt=null;
 };
-$("pwaLaterBtn").onclick=function(){$("pwaBanner").hidden=true};
-$("pwaNeverBtn").onclick=function(){
- try{localStorage.setItem(PWA_HIDE_KEY,"1")}catch(e){}
+$("pwaLaterBtn").onclick=function(){
+ if($("pwaDontShow")&&$("pwaDontShow").checked){try{localStorage.setItem(PWA_HIDE_KEY,"1")}catch(e){}}
  $("pwaBanner").hidden=true;
 };
-setTimeout(renderPwaBanner,400);
+setTimeout(renderPwaBanner,150);
 
 // === Tour / Onboarding interativo (com foco em Remessas) ===
 var TOUR_HIDE_KEY="projetando-tour-hide",tourIdx=0;
@@ -1979,7 +1991,7 @@ var TOUR_STEPS=[
  {tab:"rem",target:"#rmFilters",title:"5. Pagamentos parciais e baixa automática",body:"Se o cliente pagar aos poucos, toque em \"Registrar pagamento\" dentro da remessa e informe a data e o valor recebido.",list:["Status muda sozinho: Pendente → Recebida parcial → Recebida.","Quando o saldo zerar, todos os serviços da remessa viram \"Recebido\" automaticamente.","Se cancelar a remessa, os serviços ficam livres para entrar em outro lote."]},
  {tab:"agenda",target:"#t-agenda",title:"6. Agenda de serviços",body:"Organize serviços futuros no calendário. Quando concluir um atendimento, toque em \"Marcar como realizado\" para enviá-lo direto para a aba Mês.",list:null},
  {tab:"fin",target:"#t-fin",title:"7. Financeiro e Saldo (regime de caixa)",body:"Os pagamentos de remessas entram no Financeiro PJ exatamente na data em que você recebeu — inclusive os parciais, sem duplicar valor.",list:["O sistema calcula pró-labore (PJ → PF), investimento e Saldo Cartão automaticamente."]},
- {tab:"rel",target:"#t-rel",title:"8. Relatório mensal e Ajuda",body:"Na aba Relatório você baixa ou imprime a nota mensal por cliente em PDF.",list:["Se quiser rever este guia depois, toque em \"? Tour\" no cabeçalho."]}
+ {tab:"rel",target:"#t-rel",title:"8. Relatório mensal e Ajuda",body:"Na aba Relatório você baixa ou imprime a nota mensal por cliente em PDF.",list:["Se quiser rever este guia depois, toque em \"Guia do app\" no menu."]}
 ];
 function positionTourRing(sel){
  var ring=$("tourRing"),ov=$("tourOverlay");if(!ring||!ov)return;
