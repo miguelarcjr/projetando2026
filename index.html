@@ -118,6 +118,14 @@ textarea{width:100%;margin-top:4px;padding:10px 11px;border:1px solid var(--line
 .tour-btns button{padding:8px 14px;font-size:13px;border-radius:99px}
 .tour-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500;margin-top:8px}
 .tour-chk input{width:auto;margin:0}
+.upd-ov{position:fixed;inset:0;background:rgba(10,12,26,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;touch-action:none}
+.upd-ov[hidden]{display:none}
+.upd-card{width:100%;max-width:380px;background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.upd-card img{width:64px;height:64px;border-radius:16px;margin-bottom:10px}
+.upd-card h2{margin:0 0 8px;font-size:21px;font-weight:800}
+.upd-card p{margin:0 0 10px;font-size:14px;color:var(--muted);line-height:1.5}
+.upd-card small{display:block;font-size:12px;color:var(--ok);margin-bottom:16px}
+.upd-card button{width:100%;padding:13px 16px;font-size:16px;border-radius:99px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .foot b{color:var(--ink);font-size:16px}
@@ -367,6 +375,15 @@ textarea{width:100%;margin-top:4px;padding:10px 11px;border:1px solid var(--line
 <button type="button" class="ghost small" id="tourPrev">Anterior</button>
 <div class="tour-btns"><button type="button" id="tourNext">Próximo</button></div>
 </div>
+</div>
+</div>
+<div class="upd-ov" id="updateOverlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="updTitle">
+<div class="upd-card">
+<img src="./icons/icon-192.png" alt="PROJETANDO">
+<h2 id="updTitle">Nova versão disponível!</h2>
+<p>Atualizamos o aplicativo com melhorias e correções. Toque abaixo para carregar a última versão e continuar usando.</p>
+<small id="updVerInfo">Seus dados e pendências offline ficam salvos com segurança.</small>
+<button type="button" id="updBtn">Atualizar agora</button>
 </div>
 </div>
 <script>
@@ -1466,12 +1483,80 @@ window.addEventListener("offline",function(){
  updateSyncUI("● Você está offline. Pode usar normalmente — tudo fica salvo no aparelho.");
 });
 
-// === PWA: Service Worker + aviso amigável para instalar logo ao entrar ===
-if("serviceWorker" in navigator){
- window.addEventListener("load",function(){
-  navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("SW register:",e)});
- });
+// === PWA: Service Worker + atualização obrigatória + aviso para instalar ===
+var APP_VERSION="2026-12-26-v3",waitingWorker=null,swReg=null,reloadingForUpdate=false,updateCheckBusy=false;
+function showUpdateGate(newVer){
+ var ov=$("updateOverlay");if(!ov)return;
+ if(newVer&&$("updVerInfo"))$("updVerInfo").textContent="Versão "+newVer+" pronta. Seus dados e pendências offline ficam salvos com segurança.";
+ ov.hidden=false;
+ try{document.body.style.overflow="hidden"}catch(e){}
 }
+async function applyAppUpdate(){
+ var btn=$("updBtn");
+ if(btn){btn.disabled=true;btn.textContent="Atualizando..."}
+ if(waitingWorker){
+  reloadingForUpdate=true;
+  try{waitingWorker.postMessage({type:"SKIP_WAITING"})}catch(e){}
+  setTimeout(function(){window.location.reload()},1800);
+  return;
+ }
+ try{
+  if("caches" in window){
+   var keys=await caches.keys();
+   await Promise.all(keys.map(function(k){return caches.delete(k)}));
+  }
+  if(swReg&&swReg.update)await swReg.update();
+ }catch(e){}
+ window.location.replace(window.location.pathname+"?v="+Date.now());
+}
+$("updBtn").onclick=applyAppUpdate;
+async function checkForAppUpdate(){
+ if(!navigator.onLine||updateCheckBusy)return;
+ updateCheckBusy=true;
+ try{
+  if(swReg&&swReg.update){
+   try{await swReg.update()}catch(e){}
+   if(swReg.waiting){waitingWorker=swReg.waiting;showUpdateGate("");return}
+  }
+  var res=await fetch("./version.json?t="+Date.now(),{cache:"no-store"});
+  if(res&&res.ok){
+   var data=await res.json();
+   if(data&&data.version&&data.version!==APP_VERSION){
+    showUpdateGate(data.version);
+   }
+  }
+ }catch(e){console.warn("update check:",e)}
+ finally{updateCheckBusy=false}
+}
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(reloadingForUpdate){reloadingForUpdate=false;window.location.reload()}
+ });
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("./sw.js").then(function(reg){
+   swReg=reg;
+   if(reg.waiting){waitingWorker=reg.waiting;showUpdateGate("")}
+   reg.addEventListener("updatefound",function(){
+    var nw=reg.installing;
+    if(!nw)return;
+    nw.addEventListener("statechange",function(){
+     if(nw.state==="installed"&&navigator.serviceWorker.controller){
+      waitingWorker=nw;
+      showUpdateGate("");
+     }
+    });
+   });
+   checkForAppUpdate();
+  }).catch(function(e){console.warn("SW register:",e);checkForAppUpdate()});
+ });
+}else{
+ window.addEventListener("load",checkForAppUpdate);
+}
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="visible")checkForAppUpdate();
+});
+window.addEventListener("online",checkForAppUpdate);
+setInterval(checkForAppUpdate,180000);
 var deferredPwaPrompt=null,PWA_HIDE_KEY="projetando-pwa-hide";
 function isStandalonePwa(){
  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;

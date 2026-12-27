@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projetando-pwa-v2';
+const CACHE_NAME = 'projetando-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,10 +11,14 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(APP_SHELL);
-    }).then(function () {
-      return self.skipWaiting();
     })
   );
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', function (event) {
@@ -37,9 +41,9 @@ self.addEventListener('fetch', function (event) {
 
   var url = new URL(req.url);
 
-  // Never cache Supabase API requests (handled by app outbox/localStorage)
-  if (url.hostname.indexOf('supabase.co') > -1) {
-    event.respondWith(fetch(req));
+  // Never cache Supabase API or version.json checks
+  if (url.hostname.indexOf('supabase.co') > -1 || url.pathname.endsWith('version.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
 
@@ -62,7 +66,7 @@ self.addEventListener('fetch', function (event) {
   // Same-origin app shell: network-first for HTML so updates arrive quickly, cache-first for icons/manifest
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); });
