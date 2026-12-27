@@ -101,11 +101,13 @@ textarea{width:100%;margin-top:4px;padding:10px 11px;border:1px solid var(--line
 .pwa-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .pwa-acts button{padding:8px 14px;font-size:13px;border-radius:99px}
 .pwa-acts .link{margin-top:0;font-size:12px;color:var(--muted);margin-left:auto}
-.tour-ov{position:fixed;inset:0;background:rgba(15,18,36,.76);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.tour-ov{position:fixed;inset:0;background:transparent;z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.tour-ov.pos-top{align-items:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px}
+.tour-ov.no-ring{background:rgba(10,12,26,.78)}
 .tour-ov[hidden]{display:none}
-.tour-ring{position:fixed;pointer-events:none;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgba(15,18,36,.72);z-index:101;transition:all .22s ease}
+.tour-ring{position:fixed;pointer-events:none;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgba(10,12,26,.78),0 0 18px rgba(241,186,49,.65);z-index:101;transition:top .22s ease,left .22s ease,width .22s ease,height .22s ease}
 .tour-ring[hidden]{display:none}
-.tour-card{position:relative;z-index:102;width:100%;max-width:440px;background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.tour-card{position:relative;z-index:102;width:100%;max-width:440px;max-height:56vh;overflow-y:auto;background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:14px 15px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .tour-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .tour-step{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
 .tour-card h3{margin:0 0 6px;font-size:18px;font-weight:800}
@@ -1536,19 +1538,34 @@ var TOUR_STEPS=[
  {tab:"rel",target:"#t-rel",title:"8. Relatório mensal e Ajuda",body:"Na aba Relatório você baixa ou imprime a nota mensal por cliente em PDF.",list:["Se quiser rever este guia depois, toque em \"? Tour\" no cabeçalho."]}
 ];
 function positionTourRing(sel){
- var ring=$("tourRing");if(!ring)return;
+ var ring=$("tourRing"),ov=$("tourOverlay");if(!ring||!ov)return;
  var el=sel?document.querySelector(sel):null;
- if(!el||el.offsetParent===null){ring.hidden=true;return}
- try{el.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}catch(e){}
- setTimeout(function(){
+ if(!el||el.offsetParent===null){ring.hidden=true;ov.className="tour-ov no-ring";return}
+ ov.className="tour-ov";
+ try{el.scrollIntoView({behavior:"instant",block:"center",inline:"center"})}catch(e){try{el.scrollIntoView({block:"center",inline:"center"})}catch(e2){}}
+ function apply(){
   var rc=el.getBoundingClientRect();
-  if(rc.width===0&&rc.height===0){ring.hidden=true;return}
+  if(rc.width===0&&rc.height===0){ring.hidden=true;ov.className="tour-ov no-ring";return}
+  var vh=window.innerHeight||640,vw=window.innerWidth||360;
+  var pad=6;
+  var top=Math.max(4,rc.top-pad);
+  var left=Math.max(4,rc.left-pad);
+  var width=Math.min(vw-8,rc.width+pad*2);
+  var height=Math.min(vh-8,rc.height+pad*2);
   ring.hidden=false;
-  ring.style.top=Math.max(4,rc.top-5)+"px";
-  ring.style.left=Math.max(4,rc.left-5)+"px";
-  ring.style.width=Math.min(window.innerWidth-8,rc.width+10)+"px";
-  ring.style.height=(rc.height+10)+"px";
- },180);
+  ring.style.top=top+"px";
+  ring.style.left=left+"px";
+  ring.style.width=width+"px";
+  ring.style.height=height+"px";
+  var centerY=top+height/2;
+  // Place card on the opposite half of the screen so it never covers the highlighted control
+  if(centerY>vh*0.52){
+   ov.className="tour-ov pos-top";
+  }else{
+   ov.className="tour-ov";
+  }
+ }
+ requestAnimationFrame(function(){apply();setTimeout(apply,160)});
 }
 function renderTourStep(){
  var st=TOUR_STEPS[tourIdx];
